@@ -2,6 +2,11 @@
 
 A full-stack MERN career command center for job seekers and administrators. It provides separate user and admin portals, application and task tracking, analytics, role-based administration, and persistent audit logs.
 
+## Live Demo & Repository
+
+- **Live Application (Render — Frontend + Backend):** https://job-tracker-k05k.onrender.com
+- **GitHub Repository:** https://github.com/naga2001mani/job-tracker-
+
 ## Features
 
 ### User Portal
