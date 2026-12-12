@@ -1,13 +1,19 @@
 import axios from 'axios';
 
-const TOKEN_KEY = 'jt_token';
+function getTokenKey(portalOverride) {
+  const isAdmin =
+    portalOverride !== undefined
+      ? portalOverride === 'admin'
+      : window.location.pathname.startsWith('/admin');
+  return isAdmin ? 'jt_admin_token' : 'jt_user_token';
+}
 
 const API = axios.create({
   baseURL: import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5001/api' : '/api'),
 });
 
 API.interceptors.request.use((config) => {
-  const token = localStorage.getItem(TOKEN_KEY);
+  const token = localStorage.getItem(getTokenKey());
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -17,23 +23,25 @@ API.interceptors.request.use((config) => {
 API.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401 && localStorage.getItem(TOKEN_KEY)) {
-      localStorage.removeItem(TOKEN_KEY);
+    const key = getTokenKey();
+    if (error.response?.status === 401 && localStorage.getItem(key)) {
+      localStorage.removeItem(key);
       window.dispatchEvent(new Event('auth:unauthorized'));
     }
     return Promise.reject(error);
   }
 );
 
-export function getStoredToken() {
-  return localStorage.getItem(TOKEN_KEY);
+export function getStoredToken(portalOverride) {
+  return localStorage.getItem(getTokenKey(portalOverride));
 }
 
-export function setStoredToken(token) {
+export function setStoredToken(token, portalOverride) {
+  const key = getTokenKey(portalOverride);
   if (token) {
-    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(key, token);
   } else {
-    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(key);
   }
 }
 

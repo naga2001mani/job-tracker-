@@ -23,7 +23,7 @@ export default function AppShell({
   notifications = [],
   children,
 }) {
-  const { user, logout, updateProfile } = useAuth();
+  const { user, logout, updateProfile, syncPortal } = useAuth();
   const { showToast } = useToast();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -93,6 +93,15 @@ export default function AppShell({
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => syncPortal(mode === 'admin' ? 'user' : 'admin')}
+            className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition-colors"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+            <span>{mode === 'admin' ? 'User Portal' : 'Admin Portal'}</span>
+          </button>
+
           <div className="relative">
             <button
               type="button"

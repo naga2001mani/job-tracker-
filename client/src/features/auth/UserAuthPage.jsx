@@ -6,7 +6,9 @@ import { useToast } from '../../context/ToastContext';
 export default function UserAuthPage({ onSwitchToAdmin }) {
   const { login, register } = useAuth();
   const { showToast } = useToast();
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
+  const [mode, setMode] = useState(() =>
+    window.location.pathname === '/register' ? 'register' : 'login'
+  ); // 'login' | 'register'
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -93,6 +95,9 @@ export default function UserAuthPage({ onSwitchToAdmin }) {
               onClick={() => {
                 setMode('login');
                 setError('');
+                if (window.location.pathname !== '/login') {
+                  window.history.pushState({}, '', '/login');
+                }
               }}
               className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                 mode === 'login'
@@ -108,6 +113,9 @@ export default function UserAuthPage({ onSwitchToAdmin }) {
               onClick={() => {
                 setMode('register');
                 setError('');
+                if (window.location.pathname !== '/register') {
+                  window.history.pushState({}, '', '/register');
+                }
               }}
               className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                 mode === 'register'
