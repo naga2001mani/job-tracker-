@@ -1,53 +1,140 @@
-# Job Application Tracker (User & Admin Dashboards)
+# Job Application Tracker
 
-A full-stack career command center and administrative platform built with React 19, Vite, Tailwind CSS v4, Express 5, and MongoDB Atlas.
+A full-stack MERN career command center for job seekers and administrators. It provides separate user and admin portals, application and task tracking, analytics, role-based administration, and persistent audit logs.
 
 ## Features
-- **Separate Authentication Portals (MongoDB Atlas + JWT + bcryptjs):**
-  - **User Portal (`/login`, `/register`):** Create Account (Sign Up) for new users and Sign In (Username or Email + Password) for existing users.
-  - **Admin Portal (`/admin/login`):** Dedicated role-guarded login for administrators (`role: 'admin'`).
-- **User Dashboard (`/dashboard`, `/analytics`, `/tasks`):**
-  - 6-card KPI summary strip, Weekly Goal progress bar, and one-click sample starter pack.
-  - Multi-view workspace: **Cards View**, **Table View** (with 5-star Excitement Level & Interest badges), and **Kanban Board View**.
-  - **3-Tab Job Detail Modal:** General details (+ Smart Paste snippet extractor), Timeline milestones, and Documents.
-  - **Calendar & Tasks Rail:** Mini 7-day calendar, priority tasks checklist, and Recent Activity feed.
-  - **Analytics:** Interactive SVG Status Donut Chart, 14-day Velocity Area Chart, Response Rate, and Upcoming Interviews.
-- **Admin Dashboard (`/admin`):**
-  - **Platform Overview:** Total/Active Users, Tracked Applications, Interview+ Rate, Offers Secured, 14-day Growth Chart, Top Target Companies, Top Skills, and Audit feed.
-  - **Users CRUD:** Create, inspect (slide-over User Inspector Drawer), edit (role, status, weekly goal, password reset), and delete accounts.
-  - **Global Applications CRUD:** Create/assign, filter by user/status/search, edit, delete, and export CSV across all users.
-  - **Audit Logs:** Chronological security & mutation trail persisted in MongoDB Atlas.
 
-## Tech Stack
-- **Frontend:** React 19, Vite 8, Tailwind CSS v4, Axios, Lucide Icons, Custom SVG Charts
-- **Backend:** Node.js, Express 5, Mongoose 9, JWT (`jsonwebtoken`), `bcryptjs`, `cors`, `dotenv`
-- **Database:** MongoDB Atlas
+### User Portal
+- Register and sign in with a username or email.
+- Track applications across bookmarked, applied, in-process, interview, negotiating, offer, rejected, and withdrawing statuses.
+- Create, view, update, and delete applications and tasks.
+- Use cards, table, and Kanban views.
+- Review weekly goals, status analytics, activity, upcoming interviews, and sample starter data.
 
-## Getting Started
+### Admin Portal
+- Sign in through the dedicated role-protected admin portal.
+- Review platform KPIs, growth, top companies, top skills, and audit activity.
+- Create, inspect, update, suspend, reset passwords for, and delete users.
+- Create, update, assign, and delete applications across the platform.
+- Review persisted audit logs.
 
-### Backend Setup (`server/`)
-```bash
+## Technology
+
+- **Frontend:** React 19, Vite 8, Tailwind CSS 4, Axios, Lucide React, custom SVG charts
+- **Backend:** Node.js, Express 5, Mongoose 9
+- **Database:** MongoDB
+- **Security:** bcryptjs password hashing, JWT bearer authentication
+- **Testing:** Node.js built-in `assert` and `fetch`
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[User/Admin Browser] -->|Vite UI| C[React Feature Modules]
+  C -->|Axios + Bearer JWT| A[Express API]
+  A -->|requireAuth / requireAdmin| M[Middleware]
+  M --> R[Auth, Applications, Tasks, Analytics, Admin Routes]
+  R --> D[(MongoDB)]
+  R --> L[ActivityLog / Audit Trail]
+```
+
+The React client uses `AuthContext`, feature-sliced user/admin modules, and Axios interceptors in `client/src/services/api.js`. Interceptors attach stored JWTs and remove credentials after a 401. The Express server validates JWTs, loads the user, blocks suspended accounts, and applies admin authorization. Mongoose models persist users, applications, tasks, and audit logs.
+
+## Prerequisites
+
+- Node.js 20 or newer
+- npm
+- MongoDB or MongoDB Atlas
+
+## Setup
+
+1. Clone the repository and change to the project directory.
+2. Configure the backend:
+
+```powers
 cd server
+copy .env.example .env
 npm install
-# Create .env with:
-# MONGO_URL=mongodb+srv://<db_username>:<db_password>@<cluster-host>/jobtracker?retryWrites=true&w=majority
-# PORT=5001
-# JWT_SECRET=<your-secret-key>
+```
+
+Set `MONGO_URL`, `JWT_SECRET`, and optional admin seed values in `server/.env`.
+
+3. Configure the frontend:
+
+```powers
+cd client
+copy .env.example .env
+npm install
+```
+
+`VITE_API_URL` defaults to `http://localhost:5001/api` when no `.env` file is present.
+
+## Run the Application
+
+From the repository root:
+
+```powers
+npm start
+npm start --open
+```
+
+Or run both applications in separate terminals:
+
+```powers
+cd server
 node server.js
 ```
 
-### Frontend Setup (`client/`)
-```bash
+```powers
 cd client
-npm install
-# Optional .env:
-# VITE_API_URL=http://localhost:5001/api
 npm run dev
 ```
 
-## API Overview
-- **Auth:** `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `PATCH /api/auth/profile`
-- **Applications (User):** `GET/POST /api/applications`, `POST /api/applications/seed-samples`, `GET/PUT/DELETE /api/applications/:id`
-- **Tasks (User):** `GET/POST /api/tasks`, `PATCH/DELETE /api/tasks/:id`
-- **Analytics (User):** `GET /api/analytics/user`
-- **Admin (Role-Guarded):** `GET /api/admin/overview`, `GET/POST /api/admin/users`, `GET/PATCH/DELETE /api/admin/users/:id`, `GET/POST /api/admin/applications`, `PUT/DELETE /api/admin/applications/:id`, `GET /api/admin/audit-logs`
+Open `http://localhost:5173/` for the user portal and `http://localhost:5173/admin/login` for the admin portal.
+
+## Automated Tests
+
+With MongoDB running and the backend available on port `5001`, run:
+
+```powers
+cd server
+npm test
+```
+
+The integration script verifies health, authentication and portal rejection, application and task CRUD, admin user CRUD, audit-log access, and cleanup. Set `API_BASE_URL` if the server is hosted somewhere other than `http://localhost:5001`.
+
+Frontend validation:
+
+```powers
+cd client
+npm run lint
+npm run build
+```
+
+## Screenshots
+
+The submission screenshots should be stored in `docs/screenshots/`.
+
+![User login](docs/screenshots/01-user-login.png)
+![User dashboard cards](docs/screenshots/02-user-dashboard-cards.png)
+![User table, Kanban, and analytics](docs/screenshots/03-user-table-kanban-analytics.png)
+![Admin overview](docs/screenshots/04-admin-overview.png)
+![Admin users and audit logs](docs/screenshots/05-admin-users-crud.png)
+
+## Known Limitations
+
+- The primary admin seed uses fixed environment-configurable values and cannot be deleted or suspended through the admin UI.
+- Password reset for users is handled by an authenticated administrator; there is no SMTP email password-reset workflow.
+- `VITE_API_URL` defaults to local port `5001` and must be updated for deployed API hosts.
+- The MongoDB seed and integration tests require database network access.
+- Mobile layout support is provided, but the dashboard is optimized for desktop use.
+
+## AI Development Experience (Code0)
+
+This project was completed and independently reviewed through five Code0/Copilot development tasks:
+
+1. **Architecture and authentication review:** Traced the React auth pages through Axios, Express auth routes, JWT middleware, and the User model. Independently confirmed bcryptjs password hashing, bearer JWT verification, suspended-account checks, and user/admin portal enforcement.
+2. **Legacy file cleanup:** Audited `client/src/` imports and removed template files and assets that were no longer reachable from `App.jsx` or `main.jsx`. Independently ran lint and production build checks.
+3. **Backend hardening:** Added JSON 404 handling for unknown API routes, Mongoose `CastError` handling, clean global error responses, and `.env.example` templates. Independently verified malformed IDs and unknown routes return JSON rather than HTML stack traces.
+4. **Backend integration test:** Replaced the placeholder test script with a Node built-in integration script that exercises authentication, cross-portal rejection, application/task CRUD, admin user/audit behavior, and test-user cleanup.
+5. **Documentation and submission:** Updated this README with setup, architecture, verification commands, screenshots, known limitations, and authentic notes about the tools and independent checks used.
