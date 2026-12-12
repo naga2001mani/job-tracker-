@@ -1,10 +1,14 @@
 const dns = require('dns');
-dns.setServers(['8.8.8.8', '8.8.4.4']);
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
+
+if (process.platform === 'win32') {
+  dns.setServers(['8.8.8.8', '8.8.4.4']);
+}
+dns.setDefaultResultOrder('ipv4first');
 
 const { ensureAdminUser } = require('./seed');
 const authRoutes = require('./routes/auth');
@@ -16,18 +20,67 @@ const adminRoutes = require('./routes/admin');
 const app = express();
 app.use(cors());
 app.use(express.json());
-dns.setDefaultResultOrder('ipv4first');
 
-mongoose
-  .connect(process.env.MONGO_URL)
-  .then(async () => {
-    console.log('MongoDB connected');
-    await ensureAdminUser();
-  })
-  .catch((err) => console.error('MongoDB connection error:', err));
+let dbConnectPromise = null;
+let adminSeeded = false;
+
+/**
+ * Reuses a cached MongoDB Atlas connection across serverless invocations and local startups.
+ */
+async function connectDB() {
+  if (!process.env.MONGO_URL) {
+    throw new Error('MONGO_URL environment variable is not configured');
+  }
+  if (mongoose.connection.readyState === 1) {
+    if (!adminSeeded) {
+      await ensureAdminUser();
+      adminSeeded = true;
+    }
+    return mongoose.connection;
+  }
+  if (!dbConnectPromise) {
+    dbConnectPromise = mongoose
+      .connect(process.env.MONGO_URL)
+      .then(async (conn) => {
+        console.log('MongoDB connected');
+        if (!adminSeeded) {
+          await ensureAdminUser();
+          adminSeeded = true;
+        }
+        return conn;
+      })
+      .catch((err) => {
+        dbConnectPromise = null;
+        throw err;
+      });
+  }
+  return dbConnectPromise;
+}
+
+if (require.main === module) {
+  connectDB().catch((err) => console.error('MongoDB connection error:', err));
+}
 
 app.get('/', (req, res) => {
   res.send('Job Tracker API running');
+});
+
+app.get('/api/health', async (req, res, next) => {
+  try {
+    await connectDB();
+    res.json({ status: 'ok', database: 'connected' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
 });
 
 app.use('/api/auth', authRoutes);
@@ -43,6 +96,7 @@ app.use((req, res) => {
   return res.status(404).json({ error: 'Route not found' });
 });
 
+// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   if (err instanceof mongoose.Error.CastError) {
     return res.status(400).json({ error: 'Invalid resource identifier' });
