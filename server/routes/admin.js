@@ -386,7 +386,7 @@ router.put('/applications/:id', async (req, res) => {
     }
 
     const updated = await JobApplication.findByIdAndUpdate(req.params.id, updates, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     }).populate('userId', 'name username email');
 

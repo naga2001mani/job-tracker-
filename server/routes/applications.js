@@ -258,7 +258,7 @@ router.put('/:id', async (req, res) => {
     }
 
     const application = await JobApplication.findByIdAndUpdate(req.params.id, updates, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     });
 
