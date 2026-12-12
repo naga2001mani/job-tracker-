@@ -51,7 +51,7 @@ The React client uses `AuthContext`, feature-sliced user/admin modules, and Axio
 1. Clone the repository and change to the project directory.
 2. Configure the backend:
 
-```powers
+```powershell
 cd server
 copy .env.example .env
 npm install
@@ -61,7 +61,7 @@ Set `MONGO_URL`, `JWT_SECRET`, and optional admin seed values in `server/.env`.
 
 3. Configure the frontend:
 
-```powers
+```powershell
 cd client
 copy .env.example .env
 npm install
@@ -73,19 +73,19 @@ npm install
 
 From the repository root:
 
-```powers
+```powershell
 npm start
-npm start --open
+npm run start:open
 ```
 
 Or run both applications in separate terminals:
 
-```powers
+```powershell
 cd server
 node server.js
 ```
 
-```powers
+```powershell
 cd client
 npm run dev
 ```
@@ -96,7 +96,7 @@ Open `http://localhost:5173/` for the user portal and `http://localhost:5173/adm
 
 With MongoDB running and the backend available on port `5001`, run:
 
-```powers
+```powershell
 cd server
 npm test
 ```
@@ -105,7 +105,7 @@ The integration script verifies health, authentication and portal rejection, app
 
 Frontend validation:
 
-```powers
+```powershell
 cd client
 npm run lint
 npm run build
@@ -113,7 +113,7 @@ npm run build
 
 ## Screenshots
 
-The submission screenshots should be stored in `docs/screenshots/`.
+Screenshots of the running User and Admin dashboards (`docs/screenshots/`):
 
 ![User login](docs/screenshots/01-user-login.png)
 ![User dashboard cards](docs/screenshots/02-user-dashboard-cards.png)
