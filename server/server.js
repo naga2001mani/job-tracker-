@@ -1,4 +1,5 @@
 const dns = require('dns');
+const fs = require('fs');
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -61,8 +62,20 @@ if (require.main === module) {
   connectDB().catch((err) => console.error('MongoDB connection error:', err));
 }
 
+const clientDistPath = path.join(__dirname, '..', 'client', 'dist');
+const clientIndexPath = path.join(clientDistPath, 'index.html');
+const hasClientBuild = () => fs.existsSync(clientIndexPath);
+
+if (hasClientBuild()) {
+  app.use(express.static(clientDistPath, { index: false }));
+}
+
 app.get('/', (req, res) => {
-  res.send('Job Tracker API running');
+  const acceptsHtml = (req.headers.accept || '').includes('text/html');
+  if (acceptsHtml && hasClientBuild()) {
+    return res.sendFile(clientIndexPath);
+  }
+  return res.send('Job Tracker API running');
 });
 
 app.get('/api/health', async (req, res, next) => {
@@ -92,6 +105,9 @@ app.use('/api/admin', adminRoutes);
 app.use((req, res) => {
   if (req.path.startsWith('/api')) {
     return res.status(404).json({ error: 'API route not found' });
+  }
+  if (req.method === 'GET' && hasClientBuild()) {
+    return res.sendFile(clientIndexPath);
   }
   return res.status(404).json({ error: 'Route not found' });
 });
